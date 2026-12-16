@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS Gastronomy · Restaurant Management System</title>
+<style>
+:root{--bg:#0a0e1a;--panel:#121829;--panel2:#182038;--line:#232d4a;--tx:#e8edff;--mu:#8a97b8;--ac:#7c5cff;--ac2:#00d4ff;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+h1,h2,h3,h4{margin:0}.muted{color:var(--mu)}
+.side{position:fixed;inset:0 auto 0 0;width:236px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;z-index:20;transition:transform .25s}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:24px}.brand small{display:block;font-size:10px;letter-spacing:.3em;color:var(--ac2)}
+.logo{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+.nav{display:flex;flex-direction:column;gap:4px;flex:1}.nav a{color:var(--mu);text-decoration:none;padding:10px 12px;border-radius:10px}
+.nav a:hover{background:var(--panel2);color:var(--tx)}.nav a.on{background:linear-gradient(90deg,rgba(124,92,255,.3),rgba(0,212,255,.1));color:#fff;box-shadow:inset 3px 0 var(--ac2)}
+.foot{display:grid;gap:8px}.badge{font-size:12px;padding:5px 10px;border-radius:20px;background:var(--panel2);text-align:center;border:1px solid var(--line)}
+.main{margin-left:236px;padding:22px 26px 40px}.top{display:flex;align-items:center;gap:14px;margin-bottom:20px}.top>div{flex:1}
+.burger{display:none}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--tx);padding:8px 14px;border-radius:10px;cursor:pointer;font:inherit}
+.btn:hover{border-color:var(--ac2)}.btn.pri{background:linear-gradient(135deg,var(--ac),#5b8cff);border:0;font-weight:600}.btn.ghost{background:transparent}
+.btn.bad{color:#ff8a8a}.btn.sm{padding:4px 10px;font-size:13px}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.card h3{margin-bottom:14px;font-size:16px}
+.kpi small{color:var(--mu)}.kpi b{display:block;font-size:28px;margin-top:4px}.kpi.g b{color:var(--ok)}.kpi.r b{color:var(--bad)}.kpi.c b{color:var(--ac2)}
+.bar-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.chart{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:10px}.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.col i{width:100%;max-width:34px;border-radius:6px 6px 0 0;background:linear-gradient(var(--ac2),var(--ac));min-height:2px}.col b{font-size:11px;color:var(--mu);font-weight:400;margin-top:4px}
+.hb{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;margin-bottom:9px;font-size:14px}.hb div{height:10px;background:var(--panel2);border-radius:6px;overflow:hidden}.hb i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}.hb em{font-style:normal;color:var(--mu);min-width:56px;text-align:right}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tcard{border-radius:14px;padding:14px;cursor:pointer;border:2px solid;transition:.15s;background:var(--panel)}.tcard:hover{transform:translateY(-2px)}
+.tcard.available{border-color:var(--ok);background:rgba(34,197,94,.1)}.tcard.occupied{border-color:var(--bad);background:rgba(239,68,68,.12)}.tcard.reserved{border-color:var(--warn);background:rgba(245,158,11,.1)}
+.tcard.sel{box-shadow:0 0 0 3px var(--ac2),0 0 24px rgba(0,212,255,.4)}.tcard b{font-size:22px}.tcard small{display:block;color:var(--mu)}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:20px;text-transform:capitalize}.tag.available,.tag.paid{background:rgba(34,197,94,.18);color:#6ee79a}.tag.occupied{background:rgba(239,68,68,.18);color:#ff8a8a}.tag.reserved,.tag.open{background:rgba(245,158,11,.18);color:#fbbf55}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}th{color:var(--mu);font-weight:500}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:var(--panel2);color:var(--mu);border:1px solid var(--line);border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chip{padding:3px 10px;border-radius:20px;font-size:13px;background:var(--panel2);border:1px solid var(--line)}
+input,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;margin:4px 0 12px}label{font-size:13px;color:var(--mu);display:block}
+.m-bg{position:fixed;inset:0;background:rgba(3,5,12,.75);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:50;padding:14px}.m-bg[hidden]{display:none}
+.m{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:min(860px,100%);max-height:92vh;overflow:auto;padding:20px}.m>header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.builder{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.menu{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.mi{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:10px;cursor:pointer;font:inherit}.mi:hover{border-color:var(--ac2)}.mi b{color:var(--ac2)}
+.cart{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}.line{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.qty{display:flex;gap:8px;align-items:center}.qty button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);cursor:pointer}
+.tot{display:flex;justify-content:space-between;font-size:18px;margin:14px 0;padding-top:10px;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:var(--panel2);border:1px solid var(--ac2);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.side{transform:translateX(-100%)}.side.open{transform:none}.main{margin-left:0;padding:16px}.burger{display:block}.builder{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="side" id="side">
+  <div class="brand"><span class="logo">N</span><div><b>NEXUS</b><small>GASTRONOMY</small></div></div>
+  <nav class="nav">
+    <a href="#dashboard" data-v="dashboard">▣ Dashboard</a>
+    <a href="#tables" data-v="tables">◫ Tables</a>
+    <a href="#orders" data-v="orders">✎ Orders</a>
+    <a href="#employees" data-v="employees">☺ Employees</a>
+    <a href="#areas" data-v="areas">⌂ Service Areas</a>
+    <a href="#stats" data-v="stats">▤ Statistics</a>
+  </nav>
+  <div class="foot"><span id="mode" class="badge"></span><button class="btn ghost" data-act="reset">Reset demo data</button></div>
+</aside>
+<main class="main">
+  <header class="top">
+    <button class="btn ghost burger" data-act="burger" aria-label="Menu">☰</button>
+    <div><h1 id="title">Dashboard</h1><small id="date" class="muted"></small></div>
+    <button class="btn pri" data-act="newOrder">+ New Order</button>
+  </header>
+  <section id="view"></section>
+</main>
+<div id="modal" class="m-bg" hidden><div class="m"><header><h3 id="modalTitle"></h3><button class="btn ghost" data-act="close" aria-label="Close">✕</button></header><div id="modalBody"></div></div></div>
+<div id="toast" class="toast"></div>
+<script>
+/* Paste your Firebase web-app config here (see README.md, step 3).
+   While apiKey starts with "YOUR_", the app runs in Local Demo Mode (browser storage). */
+window.FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+</script>
+<script>
+'use strict';
+/* NEXUS Gastronomy · Restaurant Management System
+   Sections: helpers · data layer · seed data · views · actions · forms · boot */
+
+/* Optional Firebase: only loaded when a real config is pasted above */
+const loadFirebase=()=>new Promise(res=>{const c=window.FIREBASE_CONFIG;if(!(c&&c.apiKey&&!c.apiKey.startsWith('YOUR_')))return res();
+  const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  add('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(()=>add('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js')).then(res,()=>res())});
+/* ---------- Helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '₺' + Math.round(n).toLocaleString('tr-TR');
+const uid = () => Math.random().toString(36).slice(2, 9);
+const L = (a, f) => a.map(f).join('');
+const sameDay = iso => new Date(iso).toDateString() === new Date().toDateString();
+const ROLES = ['Manager', 'Host', 'Waiter', 'Bartender', 'Chef'];
+const TITLES = {dashboard:'Dashboard', tables:'Table Management', orders:'Order Management', employees:'Employee Management', areas:'Service Areas', stats:'Statistics'};
+
+let S = null, view = 'dashboard', selTable = null, areaFilter = 'all', orderFilter = 'open', draft = null;
+
+const an = id => (S.areas.find(a => a.id === id) || {name: 'Unassigned'}).name;
+const tbl = id => S.tables.find(t => t.id === id);
+const total = o => o.items.reduce((s, i) => s + i.price * i.qty, 0);
+const sum = a => a.reduce((s, o) => s + total(o), 0);
+const openOrder = tid => S.orders.find(o => o.tableId === tid && o.status === 'open');
+const todays = () => S.orders.filter(o => sameDay(o.createdAt));
+const paidToday = () => todays().filter(o => o.status === 'paid');
+const opts = (list, sel) => L(list, ([v, t]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(t)}</option>`);
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove('show'), 2400); }
+function openModal(title, html) { $('#modalTitle').textContent = title; $('#modalBody').innerHTML = html; $('#modal').hidden = false; }
+function closeModal() { $('#modal').hidden = true; draft = null; }
+
+/* ---------- Data layer: Firebase Firestore, with localStorage fallback ---------- */
+const DB = {
+  mode: 'local', ref: null,
+  start() {
+    const c = window.FIREBASE_CONFIG;
+    if (c && c.apiKey && !c.apiKey.startsWith('YOUR_') && window.firebase) {
+      try {
+        firebase.initializeApp(c);
+        this.ref = firebase.firestore().collection('nexus').doc('state');
+        this.mode = 'firebase';
+        // Real-time listener: every browser sees changes instantly
+        this.ref.onSnapshot(snap => {
+          if (!snap.exists) { S = seed(); this.save(); } else S = snap.data();
+          render();
+        }, e => toast('Firebase error: ' + e.message));
+        return;
+      } catch (e) { console.error(e); }
+    }
+    S = JSON.parse(localStorage.getItem('nexus_state') || 'null') || seed();
+    this.save(); render();
+  },
+  save() {
+    if (this.mode === 'firebase') this.ref.set(S).catch(e => toast('Save failed: ' + e.message));
+    else localStorage.setItem('nexus_state', JSON.stringify(S));
+  }
+};
+const commit = () => { DB.save(); render(); };
+
+/* ---------- Seed data (realistic sample restaurant) ---------- */
+function seed() {
+  const areas = [{id:'a1', name:'Indoor Dining'}, {id:'a2', name:'Outdoor Terrace'}, {id:'a3', name:'VIP Area'}];
+  const tables = [];
+  [['a1', [2,2,4,4,4,6,6,2]], ['a2', [2,4,4,4,6,2]], ['a3', [4,6,8,10]]].forEach(([a, seats]) =>
+    seats.forEach(s => tables.push({id: 't' + (tables.length + 1), number: tables.length + 1, seats: s, areaId: a, status: 'available'})));
+  const M = (id, cat, name, price) => ({id, cat, name, price});
+  const menu = [
+    M('m1','Starters','Truffle Arancini',185), M('m2','Starters','Burrata & Heirloom Tomato',220), M('m3','Starters','Tuna Tartare',260),
+    M('m4','Mains','Wagyu Striploin',890), M('m5','Mains','Sea Bass en Papillote',540), M('m6','Mains','Slow-Braised Lamb Shank',620),
+    M('m7','Mains','Wild Mushroom Risotto',380), M('m8','Mains','Lobster Linguine',720),
+    M('m9','Desserts','Nitro Chocolate Sphere',210), M('m10','Desserts','Liquid Gold Cheesecake',190), M('m11','Desserts','Aurora Tiramisu',175),
+    M('m12','Drinks','Smoked Old Fashioned',340), M('m13','Drinks','Nexus Spritz',280), M('m14','Drinks','Turkish Coffee',90),
+    M('m15','Drinks','Sparkling Water',70), M('m16','Drinks','Fresh Lemonade',110)];
+  const E = (name, role, phone, areaId) => ({id: uid(), name, role, phone, areaId});
+  const employees = [
+    E('Ayşe Koç','Manager','+90 532 111 2201','a1'), E('Zeynep Arslan','Host','+90 533 222 3302','a1'),
+    E('Elif Demir','Waiter','+90 534 333 4403','a1'), E('Burak Şahin','Waiter','+90 535 444 5504','a2'),
+    E('Emre Çelik','Waiter','+90 536 555 6605','a3'), E('Selin Aksoy','Bartender','+90 537 666 7706','a2'),
+    E('Can Yıldız','Chef','+90 538 777 8807','a1'), E('Deniz Aydın','Waiter','+90 539 888 9908','a2')];
+  S = {areas, tables, menu, employees, orders: [], seq: 1000};
+  let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const pick = () => { const items = {}; for (let k = 0, n = 2 + Math.floor(rnd() * 3); k < n; k++) items[menu[Math.floor(rnd() * menu.length)].id] = 1 + Math.floor(rnd() * 3); return items; };
+  for (let i = 0; i < 34; i++) {
+    const d = new Date(); d.setHours(11 + Math.floor(i / 3.2), Math.floor(rnd() * 60), 0, 0);
+    mkOrder(tables[Math.floor(rnd() * tables.length)].id, pick(), 'paid', d, S);
+  }
+  [['t2'], ['t5'], ['t10'], ['t16']].forEach(([t]) => { mkOrder(t, pick(), 'open', new Date(), S); tbl(t).status = 'occupied'; });
+  tbl('t8').status = 'reserved';
+  return S;
+}
+function mkOrder(tableId, qty, status, date, st = S) {
+  const items = Object.entries(qty).map(([id, q]) => { const m = st.menu.find(x => x.id === id); return {menuId: id, name: m.name, price: m.price, qty: q}; });
+  const o = {id: uid(), no: ++st.seq, tableId, items, status, createdAt: date.toISOString()};
+  if (status === 'paid') o.paidAt = new Date(date.getTime() + 45 * 60000).toISOString();
+  st.orders.push(o); return o;
+}
+
+/* ---------- Small chart helpers ---------- */
+const hourly = () => { const h = {}; paidToday().forEach(o => { const k = new Date(o.createdAt).getHours(); h[k] = (h[k] || 0) + total(o); }); return Array.from({length: 13}, (_, i) => [11 + i, h[11 + i] || 0]); };
+const chart = d => { const mx = Math.max(...d.map(x => x[1]), 1); return `<div class="chart">${L(d, ([l, v]) => `<div class="col" title="${l}:00 · ${money(v)}"><i style="height:${v / mx * 100}%"></i><b>${l}</b></div>`)}</div>`; };
+const hbars = (d, fmt = String) => { const mx = Math.max(...d.map(x => x[1]), 1); return L(d, ([l, v]) => `<div class="hb"><span>${esc(l)}</span><div><i style="width:${v / mx * 100}%"></i></div><em>${fmt(v)}</em></div>`) || '<p class="muted">No data yet.</p>'; };
+const orderRows = list => L(list, o => `<tr><td>#${o.no}</td><td>Table ${tbl(o.tableId)?.number ?? '–'}</td><td>${new Date(o.createdAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}</td><td>${esc(o.items.map(i => i.qty + '× ' + i.name).join(', '))}</td><td>${money(total(o))}</td><td><span class="tag ${o.status}">${o.status}</span></td></tr>`);
+
+/* ---------- Views ---------- */
+const V = {
+  dashboard() {
+    const t = todays(), p = paidToday(), occ = S.tables.filter(x => x.status === 'occupied').length, av = S.tables.filter(x => x.status === 'available').length;
+    return `<div class="grid kpis">
+      <div class="card kpi c"><small>Daily revenue</small><b>${money(sum(p))}</b></div>
+      <div class="card kpi"><small>Total orders today</small><b>${t.length}</b></div>
+      <div class="card kpi r"><small>Occupied tables</small><b>${occ}</b></div>
+      <div class="card kpi g"><small>Available tables</small><b>${av}</b></div>
+      <div class="card kpi"><small>Average ticket</small><b>${money(p.length ? sum(p) / p.length : 0)}</b></div>
+      <div class="card kpi"><small>Open orders</small><b>${t.filter(o => o.status === 'open').length}</b></div></div>
+    <div class="grid two"><div class="card"><h3>Revenue by hour</h3>${chart(hourly())}</div>
+      <div class="card"><h3>Area occupancy</h3>${hbars(S.areas.map(a => { const ts = S.tables.filter(x => x.areaId === a.id); return [a.name, ts.length ? Math.round(ts.filter(x => x.status === 'occupied').length / ts.length * 100) : 0]; }), v => v + '%')}</div></div>
+    <div class="card"><div class="bar-h"><h3>Latest orders</h3><a class="btn sm" href="#orders">View all</a></div><div class="scroll"><table><tr><th>No.</th><th>Table</th><th>Time</th><th>Items</th><th>Total</th><th>Status</th></tr>${orderRows([...todays()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6))}</table></div></div>`;
+  },
+  tables() {
+    const list = S.tables.filter(t => areaFilter === 'all' || t.areaId === areaFilter), sel = selTable && tbl(selTable);
+    return `<div class="bar-h"><select style="width:auto;margin:0" data-chg="farea"><option value="all">All areas</option>${opts(S.areas.map(a => [a.id, a.name]), areaFilter)}</select>
+      <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>Available</span><span><i class="dot" style="background:var(--bad)"></i>Occupied</span><span><i class="dot" style="background:var(--warn)"></i>Reserved</span></div>
+      <button class="btn pri" data-act="addTable">+ Add table</button></div>
+    <div class="tgrid">${L(list, t => { const o = openOrder(t.id); return `<div class="tcard ${t.status} ${t.id === selTable ? 'sel' : ''}" data-act="selT" data-id="${t.id}"><b>Table ${t.number}</b><small>${t.seats} seats · ${esc(an(t.areaId))}</small><span class="tag ${t.status}">${t.status}</span>${o ? `<small>Open: ${money(total(o))}</small>` : ''}</div>`; })}</div>
+    <div class="card" style="margin-top:16px">${sel ? `<h3>Table ${sel.number} · ${sel.seats} seats · ${esc(an(sel.areaId))}</h3><p class="muted">Change status:</p>
+      <div class="acts">${L(['available', 'occupied', 'reserved'], s => `<button class="btn ${sel.status === s ? 'pri' : ''}" data-act="setStat" data-id="${sel.id}" data-st="${s}">${s[0].toUpperCase() + s.slice(1)}</button>`)}
+      <button class="btn" data-act="newOrder" data-id="${sel.id}">${openOrder(sel.id) ? 'Edit open order' : 'Create order'}</button><button class="btn bad" data-act="delT" data-id="${sel.id}">Delete table</button></div>` : '<p class="muted">Select a table to change its status or create an order.</p>'}</div>`;
+  },
+  orders() {
+    const list = S.orders.filter(o => orderFilter === 'all' || o.status === orderFilter).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return `<div class="bar-h"><div class="tabs" style="margin:0">${L(['open', 'paid', 'all'], f => `<button class="${f === orderFilter ? 'on' : ''}" data-act="ofilt" data-id="${f}">${f[0].toUpperCase() + f.slice(1)}</button>`)}</div><button class="btn pri" data-act="newOrder">+ New order</button></div>
+    <div class="card scroll"><table><tr><th>No.</th><th>Table</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr>${L(list, o => `<tr><td>#${o.no}</td><td>Table ${tbl(o.tableId)?.number ?? '–'}</td><td>${esc(o.items.map(i => i.qty + '× ' + i.name).join(', '))}</td><td><b>${money(total(o))}</b></td><td><span class="tag ${o.status}">${o.status}</span></td>
+      <td><div class="acts">${o.status === 'open' ? `<button class="btn sm" data-act="editOrder" data-id="${o.id}">Edit</button><button class="btn sm pri" data-act="payOrder" data-id="${o.id}">Pay</button>` : ''}<button class="btn sm bad" data-act="delOrder" data-id="${o.id}">Delete</button></div></td></tr>`) || '<tr><td colspan="6" class="muted">No orders.</td></tr>'}</table></div>`;
+  },
+  employees() {
+    return `<div class="bar-h"><span class="muted">${S.employees.length} employees</span><button class="btn pri" data-act="addEmp">+ Add employee</button></div>
+    <div class="card scroll"><table><tr><th>Name</th><th>Role</th><th>Phone</th><th>Service area</th><th>Actions</th></tr>${L(S.employees, e => `<tr><td><b>${esc(e.name)}</b></td><td>${esc(e.role)}</td><td>${esc(e.phone)}</td><td>${esc(an(e.areaId))}</td><td><div class="acts"><button class="btn sm" data-act="editEmp" data-id="${e.id}">Edit</button><button class="btn sm bad" data-act="delEmp" data-id="${e.id}">Remove</button></div></td></tr>`)}</table></div>`;
+  },
+  areas() {
+    return `<div class="bar-h"><span class="muted">Assign tables and employees to each area</span><button class="btn pri" data-act="addArea">+ Create area</button></div>
+    <div class="grid two">${L(S.areas, a => {
+      const ts = S.tables.filter(t => t.areaId === a.id), es = S.employees.filter(e => e.areaId === a.id);
+      return `<div class="card"><div class="bar-h"><h3>${esc(a.name)}</h3><div class="acts"><button class="btn sm" data-act="renArea" data-id="${a.id}">Rename</button><button class="btn sm bad" data-act="delArea" data-id="${a.id}">Delete</button></div></div>
+      <p class="muted">Tables (${ts.length})</p><div class="chips">${L(ts, t => `<span class="chip">T${t.number} · ${t.seats} seats</span>`) || '<span class="muted">None</span>'}</div>
+      <select data-chg="asgT" data-id="${a.id}"><option value="">+ Assign a table…</option>${opts(S.tables.filter(t => t.areaId !== a.id).map(t => [t.id, `Table ${t.number} (${an(t.areaId)})`]))}</select>
+      <p class="muted">Employees (${es.length})</p><div class="chips">${L(es, e => `<span class="chip">${esc(e.name)} · ${esc(e.role)}</span>`) || '<span class="muted">None</span>'}</div>
+      <select data-chg="asgE" data-id="${a.id}"><option value="">+ Assign an employee…</option>${opts(S.employees.filter(e => e.areaId !== a.id).map(e => [e.id, `${e.name} (${an(e.areaId)})`]))}</select></div>`;
+    })}</div>`;
+  },
+  stats() {
+    const p = paidToday(), sold = {}, turns = {}, byArea = {};
+    p.forEach(o => { o.items.forEach(i => sold[i.name] = (sold[i.name] || 0) + i.qty); turns[o.tableId] = (turns[o.tableId] || 0) + 1; const a = tbl(o.tableId)?.areaId || ''; byArea[a] = (byArea[a] || 0) + total(o); });
+    return `<div class="grid kpis"><div class="card kpi c"><small>Daily revenue</small><b>${money(sum(p))}</b></div><div class="card kpi"><small>Orders today</small><b>${todays().length}</b></div>
+      <div class="card kpi"><small>Avg. table turnover</small><b>${(p.length / Math.max(S.tables.length, 1)).toFixed(1)}×</b></div><div class="card kpi"><small>Employees on roster</small><b>${S.employees.length}</b></div></div>
+    <div class="grid two"><div class="card"><h3>Revenue by hour</h3>${chart(hourly())}</div>
+      <div class="card"><h3>Best-selling items</h3>${hbars(Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 8), v => v + ' sold')}</div></div>
+    <div class="grid two"><div class="card"><h3>Table turnover (paid orders per table)</h3>${hbars(S.tables.map(t => ['Table ' + t.number, turns[t.id] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 10), v => v + '×')}</div>
+      <div class="card"><h3>Revenue by service area</h3>${hbars(S.areas.map(a => [a.name, byArea[a.id] || 0]), money)}</div></div>
+    <div class="card scroll"><h3>Service areas & staff</h3><table><tr><th>Area</th><th>Tables</th><th>Seats</th><th>Employees</th><th>Revenue</th></tr>${L(S.areas, a => { const ts = S.tables.filter(t => t.areaId === a.id); return `<tr><td><b>${esc(a.name)}</b></td><td>${ts.length}</td><td>${ts.reduce((s, t) => s + t.seats, 0)}</td><td>${esc(S.employees.filter(e => e.areaId === a.id).map(e => e.name).join(', ') || '–')}</td><td>${money(byArea[a.id] || 0)}</td></tr>`; })}</table></div>`;
+  }
+};
+
+function render() {
+  if (!S) { $('#view').innerHTML = '<p class="muted">Connecting to database…</p>'; return; }
+  $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.v === view));
+  $('#title').textContent = TITLES[view]; $('#date').textContent = new Date().toDateString();
+  $('#mode').textContent = DB.mode === 'firebase' ? '● Firebase · live' : '● Local demo mode';
+  $('#view').innerHTML = V[view]();
+}
+
+/* ---------- Order builder ---------- */
+function openBuilder(orderId, tableId) {
+  const ex = orderId ? S.orders.find(o => o.id === orderId) : tableId && openOrder(tableId);
+  draft = {id: ex?.id, cat: S.menu[0].cat, qty: {}, tableId: ex?.tableId || tableId || (S.tables.find(t => t.status === 'available') || S.tables[0]).id};
+  ex?.items.forEach(i => draft.qty[i.menuId] = i.qty);
+  openModal(ex ? `Edit order #${ex.no}` : 'New order', ''); renderBuilder();
+}
+function renderBuilder() {
+  const cats = [...new Set(S.menu.map(m => m.cat))], lines = Object.entries(draft.qty).filter(([, q]) => q > 0).map(([id, q]) => ({m: S.menu.find(x => x.id === id), q}));
+  $('#modalBody').innerHTML = `<label>Table<select data-chg="dtable">${opts(S.tables.map(t => [t.id, `Table ${t.number} · ${an(t.areaId)} · ${t.status}`]), draft.tableId)}</select></label>
+  <div class="builder"><div><div class="tabs">${L(cats, c => `<button class="${c === draft.cat ? 'on' : ''}" data-act="cat" data-id="${c}">${c}</button>`)}</div>
+    <div class="menu">${L(S.menu.filter(m => m.cat === draft.cat), m => `<button class="mi" data-act="addI" data-id="${m.id}"><span>${esc(m.name)}</span><b>${money(m.price)}</b></button>`)}</div></div>
+  <div class="cart"><h4>Order items</h4>${L(lines, l => `<div class="line"><span>${esc(l.m.name)}</span><span class="qty"><button data-act="decI" data-id="${l.m.id}">−</button>${l.q}<button data-act="addI" data-id="${l.m.id}">+</button></span><b>${money(l.m.price * l.q)}</b></div>`) || '<p class="muted">Tap a menu item to add it.</p>'}
+  <div class="tot"><span>Total</span><b>${money(lines.reduce((s, l) => s + l.m.price * l.q, 0))}</b></div><button class="btn pri" style="width:100%" data-act="saveOrder">Save order</button></div></div>`;
+}
+
+/* ---------- Actions (click handlers, keyed by data-act) ---------- */
+const A = {
+  burger: () => $('#side').classList.toggle('open'),
+  close: closeModal,
+  selT: id => { selTable = selTable === id ? null : id; render(); },
+  setStat(id, b) { const st = b.dataset.st; if (st === 'available' && openOrder(id)) return toast('Pay or delete the open order first'); tbl(id).status = st; commit(); toast(`Table ${tbl(id).number} is now ${st}`); },
+  delT(id) { if (openOrder(id)) return toast('Table has an open order'); if (!confirm('Delete this table?')) return; S.tables = S.tables.filter(t => t.id !== id); selTable = null; commit(); },
+  addTable: () => tableForm(),
+  newOrder: id => openBuilder(null, typeof id === 'string' ? id : null),
+  editOrder: id => openBuilder(id),
+  ofilt: id => { orderFilter = id; render(); },
+  cat: id => { draft.cat = id; renderBuilder(); },
+  addI: id => { draft.qty[id] = (draft.qty[id] || 0) + 1; renderBuilder(); },
+  decI: id => { draft.qty[id] = Math.max(0, (draft.qty[id] || 0) - 1); renderBuilder(); },
+  saveOrder() {
+    const qty = Object.fromEntries(Object.entries(draft.qty).filter(([, q]) => q > 0));
+    if (!Object.keys(qty).length) return toast('Add at least one item');
+    const build = q => Object.entries(q).map(([id, n]) => { const m = S.menu.find(x => x.id === id); return {menuId: id, name: m.name, price: m.price, qty: n}; });
+    let o = draft.id ? S.orders.find(x => x.id === draft.id) : openOrder(draft.tableId);
+    if (draft.id) { o.items = build(qty); o.tableId = draft.tableId; }                 // editing: replace items
+    else if (o) { const m = Object.fromEntries(o.items.map(i => [i.menuId, i.qty]));    // table already has an open order: add to it
+      Object.entries(qty).forEach(([k, v]) => m[k] = (m[k] || 0) + v); o.items = build(m); }
+    else o = mkOrder(draft.tableId, qty, 'open', new Date());
+    tbl(draft.tableId).status = 'occupied'; closeModal(); commit(); toast(`Order #${o.no} saved · ${money(total(o))}`);
+  },
+  payOrder(id) { const o = S.orders.find(x => x.id === id); o.status = 'paid'; o.paidAt = new Date().toISOString(); if (!openOrder(o.tableId) && tbl(o.tableId)) tbl(o.tableId).status = 'available'; commit(); toast(`Order #${o.no} paid · table released`); },
+  delOrder(id) { if (!confirm('Delete this order?')) return; const o = S.orders.find(x => x.id === id); S.orders = S.orders.filter(x => x.id !== id); if (o.status === 'open' && !openOrder(o.tableId) && tbl(o.tableId)) tbl(o.tableId).status = 'available'; commit(); },
+  addEmp: () => empForm(), editEmp: id => empForm(id),
+  delEmp(id) { if (confirm('Remove this employee?')) { S.employees = S.employees.filter(e => e.id !== id); commit(); } },
+  addArea: () => areaForm(), renArea: id => areaForm(id),
+  delArea(id) { if (!confirm('Delete this area? Its tables and employees become unassigned.')) return; S.areas = S.areas.filter(a => a.id !== id); S.tables.forEach(t => t.areaId === id && (t.areaId = '')); S.employees.forEach(e => e.areaId === id && (e.areaId = '')); commit(); },
+  reset() { if (confirm('Reset all data to the demo sample?')) { S = seed(); selTable = null; commit(); toast('Demo data restored'); } }
+};
+const C = {  // <select> change handlers, keyed by data-chg
+  farea: el => { areaFilter = el.value; render(); },
+  dtable: el => { draft.tableId = el.value; },
+  asgT: el => { if (el.value) { tbl(el.value).areaId = el.dataset.id; commit(); toast('Table assigned'); } },
+  asgE: el => { if (el.value) { S.employees.find(e => e.id === el.value).areaId = el.dataset.id; commit(); toast('Employee assigned'); } }
+};
+
+/* ---------- Forms ---------- */
+const areaOpts = sel => '<option value="">Unassigned</option>' + opts(S.areas.map(a => [a.id, a.name]), sel);
+function empForm(id) {
+  const e = S.employees.find(x => x.id === id) || {name: '', role: 'Waiter', phone: '', areaId: ''};
+  openModal(id ? 'Edit employee' : 'Add employee', `<form data-form="emp" data-id="${id || ''}"><label>Full name<input name="name" required value="${esc(e.name)}"></label>
+    <label>Role<select name="role">${opts(ROLES.map(r => [r, r]), e.role)}</select></label><label>Phone<input name="phone" value="${esc(e.phone)}"></label>
+    <label>Service area<select name="areaId">${areaOpts(e.areaId)}</select></label><button class="btn pri">Save employee</button></form>`);
+}
+function tableForm() {
+  openModal('Add table', `<form data-form="table"><label>Table number<input name="number" type="number" min="1" required value="${Math.max(0, ...S.tables.map(t => t.number)) + 1}"></label>
+    <label>Seats<input name="seats" type="number" min="1" max="20" required value="4"></label><label>Service area<select name="areaId">${areaOpts('')}</select></label><button class="btn pri">Add table</button></form>`);
+}
+function areaForm(id) {
+  openModal(id ? 'Rename area' : 'Create service area', `<form data-form="area" data-id="${id || ''}"><label>Area name<input name="name" required value="${esc(S.areas.find(a => a.id === id)?.name || '')}"></label><button class="btn pri">Save</button></form>`);
+}
+const F = {
+  emp(f, id) { id ? Object.assign(S.employees.find(e => e.id === id), f) : S.employees.push({id: uid(), ...f}); toast('Employee saved'); },
+  table(f) { const n = +f.number; if (S.tables.some(t => t.number === n)) return toast('Table number already exists') || 1;
+    S.tables.push({id: uid(), number: n, seats: +f.seats, areaId: f.areaId, status: 'available'}); toast('Table added'); },
+  area(f, id) { id ? S.areas.find(a => a.id === id).name = f.name : S.areas.push({id: uid(), name: f.name}); toast('Area saved'); }
+};
+
+/* ---------- Boot ---------- */
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') return closeModal();
+  const b = e.target.closest('[data-act]'); if (b) A[b.dataset.act](b.dataset.id, b);
+  if (e.target.closest('.nav a')) $('#side').classList.remove('open');
+});
+document.addEventListener('change', e => { const k = e.target.dataset.chg; if (k) C[k](e.target); });
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), name = e.target.dataset.form;
+  if (F[name](f, e.target.dataset.id)) return;   // a truthy return means validation failed
+  closeModal(); commit();
+});
+const route = () => { const h = location.hash.slice(1); view = V[h] ? h : 'dashboard'; render(); };
+window.addEventListener('hashchange', route);
+route(); loadFirebase().then(()=>DB.start());
+</script>
+</body>
+</html>
